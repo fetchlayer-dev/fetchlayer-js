@@ -75,7 +75,7 @@ export class InsufficientCreditsError extends APIError {}
 export class PermissionDeniedError extends APIError {}
 /** 404: the target does not exist or is not public. */
 export class NotFoundError extends APIError {}
-/** 429: a request-rate limit (quota_exceeded) or a spend cap (spend_cap_reached). */
+/** 429: your account's quota (quota_exceeded) or spend cap (spend_cap_reached). Retryable ones are retried for you. */
 export class RateLimitError extends APIError {}
 /** 5xx other than 503. */
 export class InternalServerError extends APIError {}

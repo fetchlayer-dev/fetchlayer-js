@@ -7,6 +7,8 @@
 [![types](https://img.shields.io/npm/types/@fetchlayer/sdk)](https://www.npmjs.com/package/@fetchlayer/sdk)
 [![docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation)
 
+[![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
+
 [FetchLayer](https://fetchlayer.dev/) is the public-data API for 41 platforms, and `@fetchlayer/sdk` is its official JavaScript & TypeScript SDK: one typed client for Reddit, X/Twitter, TikTok, Instagram, YouTube, Google Maps, Amazon, app-store and review sites, ad libraries, storefronts, search engines and more, all returned as clean JSON. It has zero dependencies, runs on Node, Bun, Deno and edge runtimes, and ships ready-made tools for AI agents.
 
 > **Open-source SDK, hosted API.** The SDK is MIT-licensed. The API needs a free [FetchLayer API key](https://fetchlayer.dev/signin): 30 free requests, no card. After that it is pay-as-you-go per request ([pricing](https://fetchlayer.dev/pricing)).
@@ -126,7 +128,7 @@ Every error is a `FetchLayerError` with the API's stable `code`, `status`, `retr
 | `InsufficientCreditsError` | 402: out of credits |
 | `PermissionDeniedError` | 403 |
 | `NotFoundError` | 404: the target doesn't exist or isn't public |
-| `RateLimitError` | 429: `quota_exceeded` or `spend_cap_reached` |
+| `RateLimitError` | 429: your account's quota (`quota_exceeded`) or spend cap (`spend_cap_reached`) |
 | `ServiceUnavailableError` | 503: `time_limit`, `results_not_ready`, `temporarily_unavailable`, … |
 | `InternalServerError` | other 5xx |
 | `TimeoutError` / `ConnectionError` | no HTTP answer (client-side) |
@@ -200,7 +202,7 @@ This finds Claude Code, Codex, Cursor, VS Code, Antigravity, OpenCode and Hermes
 
 The hosted [FetchLayer MCP server](https://fetchlayer.dev/mcp) is at `https://mcp.fetchlayer.dev` and exposes every endpoint as a tool.
 
-**Use it from code** (your own agent loop). `@fetchlayer/sdk/tools` exports JSON-Schema tool definitions for all 288 endpoints, generated from the same specs, with adapters for OpenAI, Anthropic and the Vercel AI SDK. Pick the platforms your agent needs: models choose better from a short list.
+**Use it from code** (your own agent loop). `@fetchlayer/sdk/tools` exports JSON-Schema tool definitions for 288 endpoints (every endpoint except media downloads), generated from the same specs, with adapters for OpenAI, Anthropic and the Vercel AI SDK. Pick the platforms your agent needs: models choose better from a short list.
 
 ```ts
 // Vercel AI SDK
@@ -295,6 +297,9 @@ Methods with `.pages()` / `.items()` are cursor-paginated. `media` methods downl
 
 ## FAQ
 
+**What is FetchLayer?**
+[FetchLayer](https://fetchlayer.dev/) is the public-data API for 41 platforms: one API key returns social, e-commerce, review, ad-library and search data as JSON, over REST, an MCP server for AI agents, and official SDKs. You pay per request, with 30 free requests to start.
+
 **Is FetchLayer free?**
 New accounts get 30 free requests with no card. After that it is pay-as-you-go per request, or a monthly plan; see [pricing](https://fetchlayer.dev/pricing). The SDK itself is free and MIT-licensed.
 
@@ -307,8 +312,8 @@ It runs anywhere `fetch` does, but calling the API from a browser exposes your k
 **How do I get more than one page?**
 Use `.items()` / `.pages()` with `maxPages`, pass `nextCursor` back as `cursor`, or set `maxItems` where the endpoint supports it. See [Pagination](#pagination).
 
-**What happens when I hit a rate limit?**
-The SDK retries retryable `429`/`503` answers after `Retry-After`. If retries run out, it throws `RateLimitError` / `ServiceUnavailableError` with `retryAfter` set. See [Errors and retries](#errors-and-retries).
+**What does a 429 mean?**
+There are no fixed rate limits. Shared infrastructure adapts to demand, so requests can be slower when demand is high. A guaranteed requests-per-second rate exists only on dedicated enterprise plans. A 429 comes from your own account's quota or spend cap; retryable ones are retried for you (the SDK waits for `Retry-After`, then throws `RateLimitError` with `retryAfter` set if retries run out). See [Errors and retries](#errors-and-retries).
 
 **Am I billed for failed requests?**
 No. Errors are not billed. Each successful page is one request.

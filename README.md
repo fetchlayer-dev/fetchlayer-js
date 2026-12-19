@@ -1,7 +1,7 @@
 # FetchLayer JavaScript & TypeScript SDK
 
 <p align="center">
-<a href="https://fetchlayer.dev/documentation/integrations/ai-agents#sdks">
+<a href="https://fetchlayer.dev/documentation/integrations/ai-agents#sdk-js">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-js/main/assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-js/main/assets/banner-light.svg">

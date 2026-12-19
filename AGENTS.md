@@ -49,11 +49,11 @@ Every error body has `error`, `status`, `code`, `retryable` and `requestId`. Bra
 | 402 | insufficient_credits | Out of credits. Waiting won't help; the user tops up at https://fetchlayer.dev/pricing. |
 | 403 | forbidden | This key or account can't make this request. |
 | 404 | not_found | The target doesn't exist or isn't public. Don't retry. |
-| 429 | quota_exceeded / spend_cap_reached | An account-set limit was reached. Check `retryable` and `Retry-After`. |
+| 429 | quota_exceeded / spend_cap_reached | An account-set limit was reached (`retryable: false`). Slow down; don't retry in a loop. |
 | 503 | time_limit, temporarily_unavailable, results_not_ready, … | Retryable: wait `Retry-After` (or back off), then retry. Not billed. |
 | 5xx | internal_error, upstream_error | Retry later. Quote `requestId` if it persists. |
 
-Full list: https://fetchlayer.dev/documentation (Errors). Everything thrown is a `FetchLayerError` with `status`, `code`, `retryable`, `requestId`, `retryAfter` (s), `retryAfterMs` and `missing`. The subclasses are `BadRequestError`, `AuthenticationError`, `InsufficientCreditsError`, `PermissionDeniedError`, `NotFoundError`, `RateLimitError`, `ServiceUnavailableError` and `InternalServerError`. Client-side failures are `TimeoutError` and `ConnectionError`. Retryable 429/503 answers are retried automatically, 2 times by default (`maxRetries`), after `Retry-After`.
+Full list: https://fetchlayer.dev/documentation (Errors). Everything thrown is a `FetchLayerError` with `status`, `code`, `retryable`, `requestId`, `retryAfter` (s), `retryAfterMs` and `missing`. The subclasses are `BadRequestError`, `AuthenticationError`, `InsufficientCreditsError`, `PermissionDeniedError`, `NotFoundError`, `RateLimitError`, `ServiceUnavailableError` and `InternalServerError`. Client-side failures are `TimeoutError` and `ConnectionError`. Answers with `retryable: true` (the 503s) are retried automatically, 2 times by default (`maxRetries`), after `Retry-After`. `quota_exceeded` and other `retryable: false` answers are never retried.
 There are no fixed rate limits on the shared API: it adapts to demand, so requests may be slower when demand is high. Guaranteed requests per second exist only on dedicated enterprise plans.
 
 ## Cost per call

@@ -154,8 +154,19 @@ test('typed errors carry status, code, retryable, requestId, missing and Retry-A
   }
 });
 
-test('retries a retryable 429, honouring Retry-After', async () => {
-  const fetch = mockFetch(json(errBody('quota_exceeded', true), 429, { 'retry-after': '0' }), json({ ok: true }));
+test('a 429 is retried only when the API marks it retryable', async () => {
+  // quota_exceeded is documented as 429 retryable:false: never retried.
+  const f0 = mockFetch(json(errBody('quota_exceeded', false), 429, { 'retry-after': '1' }));
+  await assert.rejects(client(f0).reddit.search({ query: 'q' }), (e) => e instanceof RateLimitError && e.code === 'quota_exceeded' && e.retryable === false);
+  assert.equal(f0.calls.length, 1);
+  // A 429 without a retryable flag is not retried either.
+  const f1 = mockFetch(new Response('{"error":"slow down","code":"quota_exceeded"}', { status: 429 }));
+  await assert.rejects(client(f1).reddit.search({ query: 'q' }), (e) => e.retryable === false);
+  assert.equal(f1.calls.length, 1);
+});
+
+test('retries a 429 the API marks retryable, honouring Retry-After', async () => {
+  const fetch = mockFetch(json(errBody('future_retryable_429', true), 429, { 'retry-after': '0' }), json({ ok: true }));
   const res = await client(fetch).reddit.search({ query: 'q' });
   assert.deepEqual(res, { ok: true });
   assert.equal(fetch.calls.length, 2);
@@ -185,9 +196,9 @@ test('does not retry when retryable is false (spend cap) or retries are disabled
 });
 
 test('a Retry-After longer than maxRetryDelayMs throws instead of waiting', async () => {
-  const fetch = mockFetch(json(errBody('quota_exceeded', true), 429, { 'retry-after': '30' }));
+  const fetch = mockFetch(json(errBody('temporarily_unavailable', true), 503, { 'retry-after': '30' }));
   const started = Date.now();
-  await assert.rejects(client(fetch).reddit.search({ query: 'q' }), (e) => e instanceof RateLimitError && e.retryAfterMs === 30_000);
+  await assert.rejects(client(fetch).reddit.search({ query: 'q' }), (e) => e instanceof ServiceUnavailableError && e.retryAfterMs === 30_000);
   assert.ok(Date.now() - started < 1000);
   assert.equal(fetch.calls.length, 1);
 });

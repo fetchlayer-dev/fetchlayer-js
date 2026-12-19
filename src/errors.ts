@@ -75,7 +75,7 @@ export class InsufficientCreditsError extends APIError {}
 export class PermissionDeniedError extends APIError {}
 /** 404: the target does not exist or is not public. */
 export class NotFoundError extends APIError {}
-/** 429: your account's quota (quota_exceeded) or spend cap (spend_cap_reached). Retryable ones are retried for you. */
+/** 429: your account's quota (quota_exceeded) or spend cap (spend_cap_reached). Neither is retryable: check `retryable` before retrying. */
 export class RateLimitError extends APIError {}
 /** 5xx other than 503. */
 export class InternalServerError extends APIError {}
@@ -115,7 +115,8 @@ export function errorFromResponse(response: Response, body: unknown): APIError {
   const b = isErrorBody(body) ? body : {};
   const requestId = (typeof b.requestId === 'string' ? b.requestId : undefined) ?? response.headers.get('x-request-id') ?? undefined;
   const code = typeof b.code === 'string' ? b.code : `http_${status}`;
-  const retryable = typeof b.retryable === 'boolean' ? b.retryable : status === 429 || status >= 500;
+  // Trust the API's flag. Without one, only 5xx count as retryable (a 429 such as quota_exceeded is not).
+  const retryable = typeof b.retryable === 'boolean' ? b.retryable : status >= 500;
   const text = typeof b.error === 'string' ? b.error : typeof body === 'string' && body ? body.slice(0, 300) : `HTTP ${status} ${response.statusText}`.trim();
   const Cls = BY_STATUS[status] ?? (status >= 500 ? InternalServerError : APIError);
   return new Cls(`${text} [${status} ${code}${requestId ? `, request ${requestId}` : ''}]`, {

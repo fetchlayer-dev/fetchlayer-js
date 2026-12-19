@@ -41,7 +41,7 @@ for await (const tweet of fl.twitter.userTweets.items({ handle: 'NASA' }, { maxP
 
 - Call shape: \`await fl.<client>.<method>(params, { timeoutMs?, signal?, maxRetries? })\`
 - Paginated methods also have \`.pages(params, { maxPages })\` and \`.items(params, { maxPages })\`; or pass \`nextCursor\` back as \`cursor\`.
-- Errors: \`FetchLayerError\` subclasses (BadRequestError, AuthenticationError, InsufficientCreditsError, RateLimitError, ServiceUnavailableError, …) with \`status\`, \`code\`, \`retryable\`, \`requestId\`, \`retryAfter\`. Retryable 429/503 are retried automatically.
+- Errors: \`FetchLayerError\` subclasses (BadRequestError, AuthenticationError, InsufficientCreditsError, RateLimitError, ServiceUnavailableError, …) with \`status\`, \`code\`, \`retryable\`, \`requestId\`, \`retryAfter\`. Answers with retryable: true are retried automatically (quota_exceeded is not retryable).
 - \`timeoutMs\` in params is the API's own time budget, passed through unchanged.
 - AI tools: \`import { toOpenAITools, toAnthropicTools, toVercelAITools, executeTool } from '@fetchlayer/sdk/tools'\`. Tool names are \`<platform>_<endpoint>\` in snake_case, e.g. twitter_search.
 

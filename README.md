@@ -13,6 +13,8 @@
 [![types](https://img.shields.io/npm/types/@fetchlayer/sdk)](https://www.npmjs.com/package/@fetchlayer/sdk)
 [![docs](https://img.shields.io/badge/docs-fetchlayer.dev-111)](https://fetchlayer.dev/documentation)
 
+[![requests today](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&style=flat)](https://fetchlayer.dev/)
+[![MCP tools](https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&style=flat)](https://fetchlayer.dev/mcp)
 [![uptime](https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&label=uptime&component=api)](https://status.fetchlayer.dev/)
 
 [FetchLayer](https://fetchlayer.dev/) is the public-data API for 41 platforms, and `@fetchlayer/sdk` is its official JavaScript & TypeScript SDK: one typed client for Reddit, X/Twitter, TikTok, Instagram, YouTube, Google Maps, Amazon, app-store and review sites, ad libraries, storefronts, search engines and more, all returned as clean JSON. It has zero dependencies, runs on Node, Bun, Deno and edge runtimes, and ships ready-made tools for AI agents.
@@ -134,7 +136,7 @@ Every error is a `FetchLayerError` with the API's stable `code`, `status`, `retr
 | `InsufficientCreditsError` | 402: out of credits |
 | `PermissionDeniedError` | 403 |
 | `NotFoundError` | 404: the target doesn't exist or isn't public |
-| `RateLimitError` | 429: your account's quota (`quota_exceeded`) or spend cap (`spend_cap_reached`) |
+| `RateLimitError` | 429: your account's quota (`quota_exceeded`) or spend cap (`spend_cap_reached`). Not retryable: slow down or raise the limit. |
 | `ServiceUnavailableError` | 503: `time_limit`, `results_not_ready`, `temporarily_unavailable`, … |
 | `InternalServerError` | other 5xx |
 | `TimeoutError` / `ConnectionError` | no HTTP answer (client-side) |
@@ -150,7 +152,7 @@ try {
 }
 ```
 
-**Retries.** Retryable `429` and `503` answers are retried automatically (2 times by default), waiting for `Retry-After` when the API sends it and backing off exponentially when it doesn't. A Retry-After longer than `maxRetryDelayMs` (60 s) throws instead of waiting. Answers with `retryable: false` (such as `spend_cap_reached`) are never retried, and neither are connection errors, since the request may already have been billed. Failed requests (`4xx`/`5xx`) are not billed.
+**Retries.** Answers the API marks `retryable: true` (in practice the `503`s, such as `time_limit` and `temporarily_unavailable`) are retried automatically (2 times by default), waiting for `Retry-After` when the API sends it and backing off exponentially when it doesn't. A Retry-After longer than `maxRetryDelayMs` (60 s) throws instead of waiting. Answers with `retryable: false`, including `quota_exceeded` and `spend_cap_reached`, are never retried, and neither are connection errors, since the request may already have been billed. Failed requests (`4xx`/`5xx`) are not billed.
 
 ```ts
 const fl = new FetchLayer({ maxRetries: 4, maxRetryDelayMs: 30_000 });
@@ -337,7 +339,7 @@ Yes: run `npx fetchlayer` to connect the [MCP server](https://fetchlayer.dev/mcp
 
 - **JavaScript & TypeScript (this SDK, recommended):** [`@fetchlayer/sdk`](https://github.com/fetchlayer-dev/fetchlayer-js)
 - **Go:** [fetchlayer-go](https://github.com/fetchlayer-dev/fetchlayer-go)
-- Per-platform JavaScript packages: [`@fetchlayer/reddit`](https://github.com/fetchlayer-dev/reddit-scraper-js), [`@fetchlayer/twitter`](https://github.com/fetchlayer-dev/twitter-scraper-js), [`@fetchlayer/youtube`](https://github.com/fetchlayer-dev/youtube-scraper-js), [`@fetchlayer/appstore`](https://github.com/fetchlayer-dev/appstore-scraper-js)
+- Per-platform JavaScript packages: [`@fetchlayer/reddit`](https://github.com/fetchlayer-dev/reddit-scraper-js), [`@fetchlayer/twitter`](https://github.com/fetchlayer-dev/twitter-scraper-js), [`@fetchlayer/youtube`](https://github.com/fetchlayer-dev/youtube-scraper-js), [`@fetchlayer/appstore`](https://github.com/fetchlayer-dev/appstore-scraper-js), [`@fetchlayer/tiktok`](https://github.com/fetchlayer-dev/tiktok-scraper-js)
 - All FetchLayer SDKs: https://github.com/fetchlayer-dev
 
 ## Links

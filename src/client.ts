@@ -19,7 +19,7 @@ export interface FetchLayerOptions {
   baseUrl?: string;
   /** Client-side time limit per HTTP attempt, in ms. Default 120000. */
   timeoutMs?: number;
-  /** Retries on retryable 429 and 503 answers, honouring Retry-After. Default 2. 0 disables. */
+  /** Retries 429/503 answers the API marks `retryable: true`, honouring Retry-After. Default 2. 0 disables. */
   maxRetries?: number;
   /** Never wait longer than this before a retry; a longer Retry-After throws instead. Default 60000. */
   maxRetryDelayMs?: number;

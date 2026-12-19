@@ -34,14 +34,17 @@
   },
   "typesVersions": {
     "*": {
-      "tools": ["./dist/esm/tools.d.ts"]
+      "tools": [
+        "./dist/esm/tools.d.ts"
+      ]
     }
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE",
-    "llms.txt"
+    "llms.txt",
+    "AGENTS.md"
   ],
   "engines": {
     "node": ">=18"

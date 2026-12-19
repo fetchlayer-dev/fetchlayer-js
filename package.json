@@ -1,6 +1,6 @@
 {
   "name": "@fetchlayer/sdk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Official FetchLayer JavaScript & TypeScript SDK: one typed, zero-dependency client for 41 platforms (Reddit, X/Twitter, TikTok, Instagram, YouTube, Google Maps, Amazon, reviews, ad libraries and more) as JSON.",
   "license": "MIT",
   "author": "FetchLayer (https://fetchlayer.dev/)",

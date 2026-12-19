@@ -346,6 +346,7 @@ Yes: run `npx fetchlayer` to connect the [MCP server](https://fetchlayer.dev/mcp
 - **JavaScript & TypeScript (this SDK, recommended):** [`@fetchlayer/sdk`](https://github.com/fetchlayer-dev/fetchlayer-js)
 - **Python:** [fetchlayer-python](https://github.com/fetchlayer-dev/fetchlayer-python) (`pip install fetchlayer`)
 - **Go:** [fetchlayer-go](https://github.com/fetchlayer-dev/fetchlayer-go)
+- **Rust:** [fetchlayer-rust](https://github.com/fetchlayer-dev/fetchlayer-rust) (`cargo add fetchlayer`)
 - Per-platform JavaScript packages: [`@fetchlayer/reddit`](https://github.com/fetchlayer-dev/reddit-scraper-js), [`@fetchlayer/twitter`](https://github.com/fetchlayer-dev/twitter-scraper-js), [`@fetchlayer/youtube`](https://github.com/fetchlayer-dev/youtube-scraper-js), [`@fetchlayer/appstore`](https://github.com/fetchlayer-dev/appstore-scraper-js), [`@fetchlayer/tiktok`](https://github.com/fetchlayer-dev/tiktok-scraper-js)
 - All FetchLayer SDKs: https://github.com/fetchlayer-dev
 

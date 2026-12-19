@@ -1,5 +1,11 @@
 # FetchLayer JavaScript & TypeScript SDK
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-js/main/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-js/main/assets/banner-light.svg">
+  <img alt="FetchLayer for TypeScript: official SDK for 41 platforms" src="https://raw.githubusercontent.com/fetchlayer-dev/fetchlayer-js/main/assets/banner.png" width="100%">
+</picture>
+
 [![npm](https://img.shields.io/npm/v/@fetchlayer/sdk)](https://www.npmjs.com/package/@fetchlayer/sdk)
 [![bundle size](https://img.shields.io/bundlejs/size/@fetchlayer/sdk)](https://bundlejs.com/?q=@fetchlayer/sdk)
 [![CI](https://github.com/fetchlayer-dev/fetchlayer-js/actions/workflows/ci.yml/badge.svg)](https://github.com/fetchlayer-dev/fetchlayer-js/actions/workflows/ci.yml)

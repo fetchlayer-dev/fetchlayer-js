@@ -9,18 +9,18 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@fetchlayer/sdk"><img alt="npm" src="https://img.shields.io/npm/v/@fetchlayer/sdk"></a>
-  <a href="https://github.com/fetchlayer-dev/fetchlayer-js/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/fetchlayer-dev/fetchlayer-js/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/fetchlayer-dev/fetchlayer-js/blob/main/LICENSE"><img alt="license" src="https://img.shields.io/npm/l/@fetchlayer/sdk"></a>
-  <a href="https://www.npmjs.com/package/@fetchlayer/sdk"><img alt="types" src="https://img.shields.io/npm/types/@fetchlayer/sdk"></a>
-  <a href="https://fetchlayer.dev/documentation"><img alt="docs" src="https://img.shields.io/badge/docs-fetchlayer.dev-111"></a>
+<a href="https://fetchlayer.dev/"><img alt="requests today" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&amp;style=for-the-badge&amp;color=818cf8&amp;labelColor=111111"></a>&nbsp;
+<a href="https://status.fetchlayer.dev/"><img alt="uptime" src="https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&amp;label=uptime&amp;component=api"></a>&nbsp;
+<a href="https://fetchlayer.dev/mcp"><img alt="MCP tools" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&amp;style=for-the-badge&amp;color=818cf8&amp;labelColor=111111"></a>&nbsp;
+<a href="https://fetchlayer.dev/documentation"><img alt="platforms" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&amp;style=for-the-badge&amp;color=818cf8&amp;labelColor=111111"></a>
 </p>
 
 <p align="center">
-  <a href="https://fetchlayer.dev/documentation"><img alt="platforms" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fplatforms&amp;style=flat"></a>
-  <a href="https://fetchlayer.dev/"><img alt="requests today" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Frequests-today&amp;style=flat"></a>
-  <a href="https://fetchlayer.dev/mcp"><img alt="MCP tools" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ffetchlayer.dev%2Fapi%2Fbadge%2Fmcp-tools&amp;style=flat"></a>
-  <a href="https://status.fetchlayer.dev/"><img alt="uptime" src="https://status.fetchlayer.dev/badge/fetchlayer/uptime.svg?days=30&amp;label=uptime&amp;component=api"></a>
+<a href="https://www.npmjs.com/package/@fetchlayer/sdk"><img alt="npm" src="https://img.shields.io/npm/v/@fetchlayer/sdk"></a>&nbsp;
+<a href="https://github.com/fetchlayer-dev/fetchlayer-js/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/fetchlayer-dev/fetchlayer-js/actions/workflows/ci.yml/badge.svg"></a>&nbsp;
+<a href="https://github.com/fetchlayer-dev/fetchlayer-js/blob/main/LICENSE"><img alt="license" src="https://img.shields.io/npm/l/@fetchlayer/sdk"></a>&nbsp;
+<a href="https://fetchlayer.dev/documentation"><img alt="docs" src="https://img.shields.io/badge/docs-fetchlayer.dev-111"></a>&nbsp;
+<a href="https://www.npmjs.com/package/@fetchlayer/sdk"><img alt="types" src="https://img.shields.io/npm/types/@fetchlayer/sdk"></a>
 </p>
 
 [FetchLayer](https://fetchlayer.dev/) is the public-data API for 41 platforms, and `@fetchlayer/sdk` is its official JavaScript & TypeScript SDK: one typed client for Reddit, X/Twitter, TikTok, Instagram, YouTube, Google Maps, Amazon, app-store and review sites, ad libraries, storefronts, search engines and more, all returned as clean JSON. It has zero dependencies, runs on Node, Bun, Deno and edge runtimes, and ships ready-made tools for AI agents.

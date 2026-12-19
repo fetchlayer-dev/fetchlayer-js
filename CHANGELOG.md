@@ -3,6 +3,7 @@
 ## Unreleased
 
 - README: Python (`fetchlayer-python`) in Related SDKs.
+- README: centered hero and badge rows; bundle-size badge removed.
 
 ## 0.1.2 (2026-12-19)
 

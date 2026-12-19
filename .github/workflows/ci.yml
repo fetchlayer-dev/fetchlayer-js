@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Generated code matches specs/
+        run: npm run generate && git diff --exit-code -- src/generated README.md llms.txt scripts/endpoints.json
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Package contents
+        if: matrix.node == 24
+        run: npm pack --dry-run
+
+  runtimes:
+    name: Bun and Deno
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - uses: oven-sh/setup-bun@v2
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Bun smoke test
+        run: bun test/smoke.mjs
+      - name: Deno smoke test
+        run: deno run --allow-read test/smoke.mjs

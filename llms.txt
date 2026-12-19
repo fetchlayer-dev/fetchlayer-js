@@ -1,0 +1,539 @@
+# FetchLayer JavaScript & TypeScript SDK (@fetchlayer/sdk)
+
+> Official, zero-dependency TypeScript client for FetchLayer (https://fetchlayer.dev/), the public-data API for 41 platforms. 305 endpoints, typed from the OpenAPI specs. Runs on Node 18+, Bun, Deno and edge runtimes.
+
+Install: `npm install @fetchlayer/sdk`
+Auth: set FETCHLAYER_API_KEY (get a key at https://fetchlayer.dev/signin; 30 free requests, no card). Sent as `Authorization: Bearer <key>` to https://api.fetchlayer.dev
+No-code agent setup: `npx fetchlayer` connects the MCP server (https://mcp.fetchlayer.dev, docs https://fetchlayer.dev/mcp) to Claude Code, Codex, Cursor, VS Code and more.
+
+```ts
+import { FetchLayer } from '@fetchlayer/sdk';
+const fl = new FetchLayer(); // reads FETCHLAYER_API_KEY
+const { items } = await fl.reddit.search({ query: 'typescript sdk', limit: 5 });
+for await (const tweet of fl.twitter.userTweets.items({ handle: 'NASA' }, { maxPages: 2 })) console.log(tweet.text);
+```
+
+- Call shape: `await fl.<client>.<method>(params, { timeoutMs?, signal?, maxRetries? })`
+- Paginated methods also have `.pages(params, { maxPages })` and `.items(params, { maxPages })`; or pass `nextCursor` back as `cursor`.
+- Errors: `FetchLayerError` subclasses (BadRequestError, AuthenticationError, InsufficientCreditsError, RateLimitError, ServiceUnavailableError, …) with `status`, `code`, `retryable`, `requestId`, `retryAfter`. Retryable 429/503 are retried automatically.
+- `timeoutMs` in params is the API's own time budget, passed through unchanged.
+- AI tools: `import { toOpenAITools, toAnthropicTools, toVercelAITools, executeTool } from '@fetchlayer/sdk/tools'`. Tool names are `<platform>_<endpoint>` in snake_case, e.g. twitter_search.
+
+## Docs
+
+- [README](https://github.com/fetchlayer-dev/fetchlayer-js/blob/main/README.md)
+- [API documentation](https://fetchlayer.dev/documentation)
+- [Pricing](https://fetchlayer.dev/pricing)
+- [npm package](https://www.npmjs.com/package/@fetchlayer/sdk)
+
+## Platforms
+
+### Airbnb: `fl.airbnb`
+
+Docs: https://fetchlayer.dev/documentation/airbnb
+
+- `fl.airbnb.searchListings()` (paginated): Search listings by location. https://fetchlayer.dev/documentation/airbnb/endpoints/search-listings
+- `fl.airbnb.listingDetail()`: Read one listing in full. https://fetchlayer.dev/documentation/airbnb/endpoints/listing-detail
+- `fl.airbnb.listingReviews()` (paginated): Read a listing’s guest reviews. https://fetchlayer.dev/documentation/airbnb/endpoints/listing-reviews
+- `fl.airbnb.listingAvailability()`: Read a listing’s availability calendar. https://fetchlayer.dev/documentation/airbnb/endpoints/listing-availability
+- `fl.airbnb.resolveUrl()`: Read an Airbnb link. https://fetchlayer.dev/documentation/airbnb/endpoints/resolve-url
+
+### AliExpress: `fl.aliexpress`
+
+Docs: https://fetchlayer.dev/documentation/aliexpress
+
+- `fl.aliexpress.searchProducts()` (paginated): Search products by keyword. https://fetchlayer.dev/documentation/aliexpress/endpoints/search-products
+- `fl.aliexpress.categoryProducts()` (paginated): List the products in a category. https://fetchlayer.dev/documentation/aliexpress/endpoints/category-products
+- `fl.aliexpress.productDetails()`: Get one product in full. https://fetchlayer.dev/documentation/aliexpress/endpoints/product-details
+- `fl.aliexpress.productPrices()`: Check prices for up to 20 products. https://fetchlayer.dev/documentation/aliexpress/endpoints/product-prices
+- `fl.aliexpress.productReviews()` (paginated): Get buyer reviews for a product. https://fetchlayer.dev/documentation/aliexpress/endpoints/product-reviews
+- `fl.aliexpress.resolveUrl()`: Parse an AliExpress URL. https://fetchlayer.dev/documentation/aliexpress/endpoints/resolve-url
+- `fl.aliexpress.media()` (GET, returns a Response): Download a product image or video. https://fetchlayer.dev/documentation/aliexpress/endpoints/media
+
+### Amazon: `fl.amazon`
+
+Docs: https://fetchlayer.dev/documentation/amazon
+
+- `fl.amazon.priceCheck()`: Check current prices for up to 20 products. https://fetchlayer.dev/documentation/amazon/endpoints/price-check
+- `fl.amazon.productDetails()`: Get one product in full. https://fetchlayer.dev/documentation/amazon/endpoints/product-details
+- `fl.amazon.searchProducts()` (paginated): Search products by keyword. https://fetchlayer.dev/documentation/amazon/endpoints/search-products
+- `fl.amazon.resolveUrl()`: Parse an Amazon URL. https://fetchlayer.dev/documentation/amazon/endpoints/resolve-url
+
+### App Store: `fl.appstore`
+
+Docs: https://fetchlayer.dev/documentation/appstore
+
+- `fl.appstore.search()`: Search the App Store. https://fetchlayer.dev/documentation/appstore/endpoints/search
+- `fl.appstore.reviews()`: Fetch app reviews. https://fetchlayer.dev/documentation/appstore/endpoints/reviews
+
+### Bing: `fl.bing`
+
+Docs: https://fetchlayer.dev/documentation/bing
+
+- `fl.bing.search()` (paginated): Search Bing web results. https://fetchlayer.dev/documentation/bing/endpoints/search
+- `fl.bing.rankCheck()`: Check where a site ranks on Bing. https://fetchlayer.dev/documentation/bing/endpoints/rank-check
+- `fl.bing.suggestions()`: Get Bing search suggestions. https://fetchlayer.dev/documentation/bing/endpoints/suggestions
+- `fl.bing.news()`: Search Bing News. https://fetchlayer.dev/documentation/bing/endpoints/news
+- `fl.bing.videos()`: Search Bing Videos. https://fetchlayer.dev/documentation/bing/endpoints/videos
+- `fl.bing.resolveUrl()`: Parse a Bing URL. https://fetchlayer.dev/documentation/bing/endpoints/resolve-url
+
+### Bluesky: `fl.bluesky`
+
+Docs: https://fetchlayer.dev/documentation/bluesky
+
+- `fl.bluesky.postDetail()`: Get one post in full. https://fetchlayer.dev/documentation/bluesky/endpoints/post-detail
+- `fl.bluesky.postReplies()`: Read the replies to a post. https://fetchlayer.dev/documentation/bluesky/endpoints/post-replies
+- `fl.bluesky.postQuotes()` (paginated): List the posts that quote a post. https://fetchlayer.dev/documentation/bluesky/endpoints/post-quotes
+- `fl.bluesky.postLikes()` (paginated): List the accounts that liked a post. https://fetchlayer.dev/documentation/bluesky/endpoints/post-likes
+- `fl.bluesky.postReposts()` (paginated): List the accounts that reposted a post. https://fetchlayer.dev/documentation/bluesky/endpoints/post-reposts
+- `fl.bluesky.userProfile()`: Get an account’s profile. https://fetchlayer.dev/documentation/bluesky/endpoints/user-profile
+- `fl.bluesky.userPosts()` (paginated): List an account’s posts. https://fetchlayer.dev/documentation/bluesky/endpoints/user-posts
+- `fl.bluesky.userLikes()` (paginated): List the posts an account liked. https://fetchlayer.dev/documentation/bluesky/endpoints/user-likes
+- `fl.bluesky.userFollowers()` (paginated): List an account’s followers. https://fetchlayer.dev/documentation/bluesky/endpoints/user-followers
+- `fl.bluesky.userFollowing()` (paginated): List the accounts an account follows. https://fetchlayer.dev/documentation/bluesky/endpoints/user-following
+- `fl.bluesky.searchPosts()` (paginated): Search posts. https://fetchlayer.dev/documentation/bluesky/endpoints/search-posts
+- `fl.bluesky.hashtagPosts()` (paginated): Posts carrying a hashtag. https://fetchlayer.dev/documentation/bluesky/endpoints/hashtag-posts
+- `fl.bluesky.searchUsers()` (paginated): Search accounts. https://fetchlayer.dev/documentation/bluesky/endpoints/search-users
+- `fl.bluesky.trendingTopics()`: What is trending now. https://fetchlayer.dev/documentation/bluesky/endpoints/trending-topics
+- `fl.bluesky.topicPosts()` (paginated): The posts behind a trending topic. https://fetchlayer.dev/documentation/bluesky/endpoints/topic-posts
+- `fl.bluesky.feedPosts()` (paginated): Read a custom feed. https://fetchlayer.dev/documentation/bluesky/endpoints/feed-posts
+- `fl.bluesky.feedDetail()` (paginated): Describe a custom feed. https://fetchlayer.dev/documentation/bluesky/endpoints/feed-detail
+- `fl.bluesky.listDetail()` (paginated): Read a list and its members. https://fetchlayer.dev/documentation/bluesky/endpoints/list-detail
+- `fl.bluesky.listPosts()` (paginated): Recent posts by a list’s members. https://fetchlayer.dev/documentation/bluesky/endpoints/list-posts
+- `fl.bluesky.starterPack()` (paginated): Read a starter pack. https://fetchlayer.dev/documentation/bluesky/endpoints/starter-pack
+- `fl.bluesky.resolveUrl()`: Parse a Bluesky link. https://fetchlayer.dev/documentation/bluesky/endpoints/resolve-url
+- `fl.bluesky.media()` (GET, returns a Response): Download an image or video. https://fetchlayer.dev/documentation/bluesky/endpoints/media
+
+### Booking.com: `fl.booking`
+
+Docs: https://fetchlayer.dev/documentation/booking
+
+- `fl.booking.searchHotels()` (paginated): Search properties by destination. https://fetchlayer.dev/documentation/booking/endpoints/search-hotels
+- `fl.booking.hotelDetail()`: Read one property in full. https://fetchlayer.dev/documentation/booking/endpoints/hotel-detail
+- `fl.booking.hotelReviews()` (paginated): Read a property’s guest reviews. https://fetchlayer.dev/documentation/booking/endpoints/hotel-reviews
+- `fl.booking.resolveUrl()`: Read a Booking.com link. https://fetchlayer.dev/documentation/booking/endpoints/resolve-url
+
+### ChatGPT (AI visibility): `fl.chatgpt`
+
+Docs: https://fetchlayer.dev/documentation/chatgpt
+
+- `fl.chatgpt.mentions()`: Check brand mentions and citations. https://fetchlayer.dev/documentation/chatgpt/endpoints/mentions
+- `fl.chatgpt.aiRank()`: Track where a brand ranks in ChatGPT answers. https://fetchlayer.dev/documentation/chatgpt/endpoints/ai-rank
+- `fl.chatgpt.ask()`: Ask ChatGPT and get the answer with its sources. https://fetchlayer.dev/documentation/chatgpt/endpoints/ask
+- `fl.chatgpt.promptDiscovery()`: Find the prompts and searches that lead to a topic. https://fetchlayer.dev/documentation/chatgpt/endpoints/prompt-discovery
+- `fl.chatgpt.visibilityReport()`: Share of voice across prompts and brands. https://fetchlayer.dev/documentation/chatgpt/endpoints/visibility-report
+- `fl.chatgpt.endThread()`: End a follow-up conversation. https://fetchlayer.dev/documentation/chatgpt/endpoints/end-thread
+- `fl.chatgpt.report()`: The rest of a report handed off with waitSeconds. https://fetchlayer.dev/documentation/chatgpt/endpoints/report
+
+### Douyin: `fl.douyin`
+
+Docs: https://fetchlayer.dev/documentation/douyin
+
+- `fl.douyin.videoDetail()`: Get one video in full. https://fetchlayer.dev/documentation/douyin/endpoints/video-detail
+- `fl.douyin.videoComments()` (paginated): Read the comments on a video. https://fetchlayer.dev/documentation/douyin/endpoints/video-comments
+- `fl.douyin.commentReplies()` (paginated): Read the replies to a comment. https://fetchlayer.dev/documentation/douyin/endpoints/comment-replies
+- `fl.douyin.relatedVideos()`: Videos recommended alongside a video. https://fetchlayer.dev/documentation/douyin/endpoints/related-videos
+- `fl.douyin.collectionVideos()` (paginated): Every video in a collection. https://fetchlayer.dev/documentation/douyin/endpoints/collection-videos
+- `fl.douyin.userProfile()`: Get an account’s profile. https://fetchlayer.dev/documentation/douyin/endpoints/user-profile
+- `fl.douyin.userVideos()`: List an account’s recent videos. https://fetchlayer.dev/documentation/douyin/endpoints/user-videos
+- `fl.douyin.trending()`: Get the hot-search board. https://fetchlayer.dev/documentation/douyin/endpoints/trending
+- `fl.douyin.hashtagDetail()`: Get a hashtag’s summary. https://fetchlayer.dev/documentation/douyin/endpoints/hashtag-detail
+- `fl.douyin.resolveUrl()`: Parse a Douyin link. https://fetchlayer.dev/documentation/douyin/endpoints/resolve-url
+
+### DuckDuckGo: `fl.duckduckgo`
+
+Docs: https://fetchlayer.dev/documentation/duckduckgo
+
+- `fl.duckduckgo.search()` (paginated): Search DuckDuckGo web results. https://fetchlayer.dev/documentation/duckduckgo/endpoints/search
+- `fl.duckduckgo.rankCheck()`: Check where a site ranks for a query. https://fetchlayer.dev/documentation/duckduckgo/endpoints/rank-check
+- `fl.duckduckgo.instantAnswer()`: Get the instant answer for a query. https://fetchlayer.dev/documentation/duckduckgo/endpoints/instant-answer
+- `fl.duckduckgo.suggestions()`: Get search suggestions for a partial query. https://fetchlayer.dev/documentation/duckduckgo/endpoints/suggestions
+- `fl.duckduckgo.news()`: Search DuckDuckGo News. https://fetchlayer.dev/documentation/duckduckgo/endpoints/news
+- `fl.duckduckgo.videos()`: Search DuckDuckGo Videos. https://fetchlayer.dev/documentation/duckduckgo/endpoints/videos
+- `fl.duckduckgo.images()`: Search DuckDuckGo Images. https://fetchlayer.dev/documentation/duckduckgo/endpoints/images
+- `fl.duckduckgo.resolveUrl()`: Parse a DuckDuckGo URL. https://fetchlayer.dev/documentation/duckduckgo/endpoints/resolve-url
+
+### eBay: `fl.ebay`
+
+Docs: https://fetchlayer.dev/documentation/ebay
+
+- `fl.ebay.searchListings()` (paginated): Search live listings. https://fetchlayer.dev/documentation/ebay/endpoints/search-listings
+- `fl.ebay.listingDetails()`: Get one listing in full. https://fetchlayer.dev/documentation/ebay/endpoints/listing-details
+- `fl.ebay.priceCheck()`: Check prices for many listings. https://fetchlayer.dev/documentation/ebay/endpoints/price-check
+- `fl.ebay.sellerFeedback()` (paginated): Read a seller's feedback. https://fetchlayer.dev/documentation/ebay/endpoints/seller-feedback
+- `fl.ebay.productReviews()` (paginated): Read product reviews. https://fetchlayer.dev/documentation/ebay/endpoints/product-reviews
+- `fl.ebay.resolveUrl()`: Parse an eBay URL. https://fetchlayer.dev/documentation/ebay/endpoints/resolve-url
+
+### Email Finder: `fl.emailFinder`
+
+Docs: https://fetchlayer.dev/documentation/email-finder
+
+- `fl.emailFinder.findEmail()`: Find a contact email. https://fetchlayer.dev/documentation/email-finder/endpoints/find-email
+- `fl.emailFinder.resolveTarget()`: Parse a target. https://fetchlayer.dev/documentation/email-finder/endpoints/resolve-target
+
+### Facebook Ad Library: `fl.facebookAdLibrary`
+
+Docs: https://fetchlayer.dev/documentation/facebook-ad-library
+
+- `fl.facebookAdLibrary.searchAds()` (paginated): Search ads by keyword. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/search-ads
+- `fl.facebookAdLibrary.advertiserAds()` (paginated): Get every ad one advertiser runs. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/advertiser-ads
+- `fl.facebookAdLibrary.searchAdvertisers()`: Find advertisers by name. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/search-advertisers
+- `fl.facebookAdLibrary.advertiserProfile()`: Get an advertiser's profile. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/advertiser-profile
+- `fl.facebookAdLibrary.adDetail()`: Get one ad in full. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/ad-detail
+- `fl.facebookAdLibrary.adMedia()`: Get an ad's videos and images. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/ad-media
+- `fl.facebookAdLibrary.media()` (GET, returns a Response): Download an ad media file. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/media
+- `fl.facebookAdLibrary.resolveUrl()`: Parse an Ad Library URL. https://fetchlayer.dev/documentation/facebook-ad-library/endpoints/resolve-url
+
+### Facebook Marketplace: `fl.facebookMarketplace`
+
+Docs: https://fetchlayer.dev/documentation/facebook-marketplace
+
+- `fl.facebookMarketplace.searchListings()` (paginated): Search listings. https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/search-listings
+- `fl.facebookMarketplace.categoryListings()` (paginated): Browse a category. https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/category-listings
+- `fl.facebookMarketplace.listingDetail()`: Read one listing in full. https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/listing-detail
+- `fl.facebookMarketplace.locations()`: Places to search around. https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/locations
+- `fl.facebookMarketplace.resolveUrl()`: Parse a Marketplace link. https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/resolve-url
+- `fl.facebookMarketplace.media()` (GET, returns a Response): Download a photo. https://fetchlayer.dev/documentation/facebook-marketplace/endpoints/media
+
+### Flights: `fl.flights`
+
+Docs: https://fetchlayer.dev/documentation/flights
+
+- `fl.flights.search()`: Search flights by route and date. https://fetchlayer.dev/documentation/flights/endpoints/search
+
+### Glassdoor: `fl.glassdoor`
+
+Docs: https://fetchlayer.dev/documentation/glassdoor
+
+- `fl.glassdoor.searchCompanies()`: Find companies by name. https://fetchlayer.dev/documentation/glassdoor/endpoints/search-companies
+- `fl.glassdoor.companyProfile()`: Get a company's ratings profile. https://fetchlayer.dev/documentation/glassdoor/endpoints/company-profile
+- `fl.glassdoor.companyReviews()` (paginated): Get a company's employee reviews. https://fetchlayer.dev/documentation/glassdoor/endpoints/company-reviews
+- `fl.glassdoor.companySalaries()`: Get reported pay by role. https://fetchlayer.dev/documentation/glassdoor/endpoints/company-salaries
+- `fl.glassdoor.interviewReports()` (paginated): Get candidate interview reports. https://fetchlayer.dev/documentation/glassdoor/endpoints/interview-reports
+- `fl.glassdoor.resolveUrl()`: Parse a Glassdoor URL. https://fetchlayer.dev/documentation/glassdoor/endpoints/resolve-url
+
+### Goodreads: `fl.goodreads`
+
+Docs: https://fetchlayer.dev/documentation/goodreads
+
+- `fl.goodreads.bookDetail()`: Get one book in full. https://fetchlayer.dev/documentation/goodreads/endpoints/book-detail
+- `fl.goodreads.bookReviews()` (paginated): Read a book’s reviews. https://fetchlayer.dev/documentation/goodreads/endpoints/book-reviews
+- `fl.goodreads.reviewComments()` (paginated): Read the comments under a review. https://fetchlayer.dev/documentation/goodreads/endpoints/review-comments
+- `fl.goodreads.bookEditions()` (paginated): List every edition of a book. https://fetchlayer.dev/documentation/goodreads/endpoints/book-editions
+- `fl.goodreads.searchBooks()` (paginated): Search books. https://fetchlayer.dev/documentation/goodreads/endpoints/search-books
+- `fl.goodreads.searchAuthors()` (paginated): Search authors. https://fetchlayer.dev/documentation/goodreads/endpoints/search-authors
+- `fl.goodreads.authorProfile()`: Get an author’s profile. https://fetchlayer.dev/documentation/goodreads/endpoints/author-profile
+- `fl.goodreads.authorBooks()` (paginated): List every book by an author. https://fetchlayer.dev/documentation/goodreads/endpoints/author-books
+- `fl.goodreads.quotes()` (paginated): Read quotes. https://fetchlayer.dev/documentation/goodreads/endpoints/quotes
+- `fl.goodreads.series()`: Get a series in reading order. https://fetchlayer.dev/documentation/goodreads/endpoints/series
+- `fl.goodreads.list()` (paginated): Read a Listopia list. https://fetchlayer.dev/documentation/goodreads/endpoints/list
+- `fl.goodreads.resolveUrl()`: Resolve a Goodreads link. https://fetchlayer.dev/documentation/goodreads/endpoints/resolve-url
+
+### Google Ads Transparency: `fl.googleAdLibrary`
+
+Docs: https://fetchlayer.dev/documentation/google-ad-library
+
+- `fl.googleAdLibrary.searchAds()` (paginated): Find the ads a brand is running. https://fetchlayer.dev/documentation/google-ad-library/endpoints/search-ads
+- `fl.googleAdLibrary.advertiserAds()` (paginated): Get every ad one advertiser runs. https://fetchlayer.dev/documentation/google-ad-library/endpoints/advertiser-ads
+- `fl.googleAdLibrary.searchAdvertisers()`: Find advertisers by name. https://fetchlayer.dev/documentation/google-ad-library/endpoints/search-advertisers
+- `fl.googleAdLibrary.advertiserProfile()`: Get an advertiser's verified identity. https://fetchlayer.dev/documentation/google-ad-library/endpoints/advertiser-profile
+- `fl.googleAdLibrary.adDetail()`: Get one ad in full. https://fetchlayer.dev/documentation/google-ad-library/endpoints/ad-detail
+- `fl.googleAdLibrary.adMedia()`: Get an ad's videos and images. https://fetchlayer.dev/documentation/google-ad-library/endpoints/ad-media
+- `fl.googleAdLibrary.media()` (GET, returns a Response): Download an ad media file. https://fetchlayer.dev/documentation/google-ad-library/endpoints/media
+- `fl.googleAdLibrary.resolveUrl()`: Parse an Ad Library URL. https://fetchlayer.dev/documentation/google-ad-library/endpoints/resolve-url
+
+### Google Maps: `fl.googleMaps`
+
+Docs: https://fetchlayer.dev/documentation/google-maps
+
+- `fl.googleMaps.placeSearch()` (paginated): Search Google Maps for places. https://fetchlayer.dev/documentation/google-maps/endpoints/place-search
+- `fl.googleMaps.placeDetails()`: Get one Google Maps place in full. https://fetchlayer.dev/documentation/google-maps/endpoints/place-details
+- `fl.googleMaps.placeContacts()`: Collect contact details from place websites. https://fetchlayer.dev/documentation/google-maps/endpoints/place-contacts
+- `fl.googleMaps.reviews()`: Fetch place reviews. https://fetchlayer.dev/documentation/google-maps/endpoints/reviews
+
+### Google Play Store: `fl.playstore`
+
+Docs: https://fetchlayer.dev/documentation/playstore
+
+- `fl.playstore.search()`: Search Google Play apps. https://fetchlayer.dev/documentation/playstore/endpoints/search
+- `fl.playstore.reviews()`: Fetch app reviews. https://fetchlayer.dev/documentation/playstore/endpoints/reviews
+
+### Google Search: `fl.googleSearch`
+
+Docs: https://fetchlayer.dev/documentation/google-search
+
+- `fl.googleSearch.search()` (paginated): Search Google web results. https://fetchlayer.dev/documentation/google-search/endpoints/search
+- `fl.googleSearch.rankCheck()`: Check where a site ranks on Google. https://fetchlayer.dev/documentation/google-search/endpoints/rank-check
+- `fl.googleSearch.autocomplete()`: Get Google search suggestions. https://fetchlayer.dev/documentation/google-search/endpoints/autocomplete
+- `fl.googleSearch.resolveUrl()`: Parse a Google search URL. https://fetchlayer.dev/documentation/google-search/endpoints/resolve-url
+
+### Instagram: `fl.instagram`
+
+Docs: https://fetchlayer.dev/documentation/instagram
+
+- `fl.instagram.userProfile()`: Get an Instagram account profile. https://fetchlayer.dev/documentation/instagram/endpoints/user-profile
+- `fl.instagram.userPosts()` (paginated): List an account’s posts. https://fetchlayer.dev/documentation/instagram/endpoints/user-posts
+- `fl.instagram.hashtagPosts()` (paginated): List the posts for a hashtag. https://fetchlayer.dev/documentation/instagram/endpoints/hashtag-posts
+- `fl.instagram.taggedPosts()` (paginated): List the posts an account is tagged in. https://fetchlayer.dev/documentation/instagram/endpoints/tagged-posts
+- `fl.instagram.userReels()` (paginated): List an account’s reels. https://fetchlayer.dev/documentation/instagram/endpoints/user-reels
+- `fl.instagram.trialReels()`: List an account’s trial reels. https://fetchlayer.dev/documentation/instagram/endpoints/trial-reels
+- `fl.instagram.userStories()`: Read an account’s active stories. https://fetchlayer.dev/documentation/instagram/endpoints/user-stories
+- `fl.instagram.postDetail()`: Get one post or reel in full. https://fetchlayer.dev/documentation/instagram/endpoints/post-detail
+- `fl.instagram.postComments()` (paginated): Read a post’s comments. https://fetchlayer.dev/documentation/instagram/endpoints/post-comments
+- `fl.instagram.commentReplies()` (paginated): Read the replies to a comment. https://fetchlayer.dev/documentation/instagram/endpoints/comment-replies
+- `fl.instagram.reelsFeed()` (paginated): Browse popular reels. https://fetchlayer.dev/documentation/instagram/endpoints/reels-feed
+- `fl.instagram.reelsSearch()` (paginated): Search reels by keyword. https://fetchlayer.dev/documentation/instagram/endpoints/reels-search
+- `fl.instagram.trendingSearches()`: List what Instagram is trending. https://fetchlayer.dev/documentation/instagram/endpoints/trending-searches
+- `fl.instagram.resolveUrl()`: Parse an Instagram URL (free). https://fetchlayer.dev/documentation/instagram/endpoints/resolve-url
+- `fl.instagram.media()` (GET, returns a Response): Stream an image or video asset. https://fetchlayer.dev/documentation/instagram/endpoints/media
+
+### Link in bio: `fl.linkInBio`
+
+Docs: https://fetchlayer.dev/documentation/link-in-bio
+
+- `fl.linkInBio.profile()`: Get a link-in-bio page in full. https://fetchlayer.dev/documentation/link-in-bio/endpoints/profile
+- `fl.linkInBio.links()`: List the links on a page. https://fetchlayer.dev/documentation/link-in-bio/endpoints/links
+- `fl.linkInBio.unwrapLink()`: Follow one link to where it really goes. https://fetchlayer.dev/documentation/link-in-bio/endpoints/unwrap-link
+- `fl.linkInBio.detectProvider()`: Identify which service an address belongs to. https://fetchlayer.dev/documentation/link-in-bio/endpoints/detect-provider
+- `fl.linkInBio.resolveUrl()`: Parse a link-page address (free). https://fetchlayer.dev/documentation/link-in-bio/endpoints/resolve-url
+
+### LinkedIn Ad Library: `fl.linkedinAdLibrary`
+
+Docs: https://fetchlayer.dev/documentation/linkedin-ad-library
+
+- `fl.linkedinAdLibrary.searchAds()` (paginated): Search ads by keyword. https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/search-ads
+- `fl.linkedinAdLibrary.advertiserAds()` (paginated): Get every ad one advertiser runs. https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/advertiser-ads
+- `fl.linkedinAdLibrary.searchAdvertisers()`: Find advertisers by name. https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/search-advertisers
+- `fl.linkedinAdLibrary.adDetail()`: Get one ad in full. https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/ad-detail
+- `fl.linkedinAdLibrary.adMedia()`: Get an ad's videos and images. https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/ad-media
+- `fl.linkedinAdLibrary.media()` (GET, returns a Response): Download an ad media file. https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/media
+- `fl.linkedinAdLibrary.resolveUrl()`: Parse an Ad Library URL. https://fetchlayer.dev/documentation/linkedin-ad-library/endpoints/resolve-url
+
+### MakerWorld: `fl.makerworld`
+
+Docs: https://fetchlayer.dev/documentation/makerworld
+
+- `fl.makerworld.searchModels()` (paginated): Search models by keyword. https://fetchlayer.dev/documentation/makerworld/endpoints/search-models
+- `fl.makerworld.modelDetail()`: Get one model in full. https://fetchlayer.dev/documentation/makerworld/endpoints/model-detail
+- `fl.makerworld.searchDesigners()` (paginated): Find designers by name. https://fetchlayer.dev/documentation/makerworld/endpoints/search-designers
+- `fl.makerworld.designerProfile()`: Get a designer's profile. https://fetchlayer.dev/documentation/makerworld/endpoints/designer-profile
+- `fl.makerworld.searchCollections()` (paginated): Search collections by keyword. https://fetchlayer.dev/documentation/makerworld/endpoints/search-collections
+- `fl.makerworld.collectionDetail()`: Get one collection and its models. https://fetchlayer.dev/documentation/makerworld/endpoints/collection-detail
+- `fl.makerworld.categories()`: List model categories. https://fetchlayer.dev/documentation/makerworld/endpoints/categories
+- `fl.makerworld.contests()`: List design contests. https://fetchlayer.dev/documentation/makerworld/endpoints/contests
+- `fl.makerworld.resolveUrl()`: Parse a MakerWorld URL. https://fetchlayer.dev/documentation/makerworld/endpoints/resolve-url
+- `fl.makerworld.media()` (GET, returns a Response): Download a model image. https://fetchlayer.dev/documentation/makerworld/endpoints/media
+
+### Printables: `fl.printables`
+
+Docs: https://fetchlayer.dev/documentation/printables
+
+- `fl.printables.searchModels()` (paginated): Search models by keyword. https://fetchlayer.dev/documentation/printables/endpoints/search-models
+- `fl.printables.browseModels()` (paginated): Browse models without a keyword. https://fetchlayer.dev/documentation/printables/endpoints/browse-models
+- `fl.printables.modelDetail()`: Get one model in full. https://fetchlayer.dev/documentation/printables/endpoints/model-detail
+- `fl.printables.userProfile()`: Get a designer's profile. https://fetchlayer.dev/documentation/printables/endpoints/user-profile
+- `fl.printables.userModels()` (paginated): List a designer’s published models. https://fetchlayer.dev/documentation/printables/endpoints/user-models
+- `fl.printables.userCollections()`: List a designer's public collections. https://fetchlayer.dev/documentation/printables/endpoints/user-collections
+- `fl.printables.collectionDetail()`: Get one collection. https://fetchlayer.dev/documentation/printables/endpoints/collection-detail
+- `fl.printables.contests()`: List design contests. https://fetchlayer.dev/documentation/printables/endpoints/contests
+- `fl.printables.contestDetail()`: Get one contest and its winners. https://fetchlayer.dev/documentation/printables/endpoints/contest-detail
+- `fl.printables.filterValues()`: Get the ids the filters take. https://fetchlayer.dev/documentation/printables/endpoints/filter-values
+- `fl.printables.resolveUrl()`: Parse a Printables URL. https://fetchlayer.dev/documentation/printables/endpoints/resolve-url
+- `fl.printables.media()` (GET, returns a Response): Download an image or document. https://fetchlayer.dev/documentation/printables/endpoints/media
+
+### Product Hunt: `fl.producthunt`
+
+Docs: https://fetchlayer.dev/documentation/producthunt
+
+- `fl.producthunt.searchProducts()` (paginated): Search products by keyword. https://fetchlayer.dev/documentation/producthunt/endpoints/search-products
+- `fl.producthunt.productDetail()`: Read a product and its launch. https://fetchlayer.dev/documentation/producthunt/endpoints/product-detail
+- `fl.producthunt.productComments()` (paginated): Get a launch's comment threads. https://fetchlayer.dev/documentation/producthunt/endpoints/product-comments
+- `fl.producthunt.leaderboard()` (paginated): Ranked launches for a period. https://fetchlayer.dev/documentation/producthunt/endpoints/leaderboard
+- `fl.producthunt.topicProducts()` (paginated): Products in a topic. https://fetchlayer.dev/documentation/producthunt/endpoints/topic-products
+- `fl.producthunt.collections()` (paginated): Search or browse collections. https://fetchlayer.dev/documentation/producthunt/endpoints/collections
+- `fl.producthunt.userProfile()`: Get a maker or hunter profile. https://fetchlayer.dev/documentation/producthunt/endpoints/user-profile
+- `fl.producthunt.media()` (GET, returns a Response): Download a product or launch image. https://fetchlayer.dev/documentation/producthunt/endpoints/media
+- `fl.producthunt.resolveUrl()`: Parse a Product Hunt URL. https://fetchlayer.dev/documentation/producthunt/endpoints/resolve-url
+
+### Reddit: `fl.reddit`
+
+Docs: https://fetchlayer.dev/documentation/reddit
+
+- `fl.reddit.search()` (paginated): Posts matching a keyword — globally or within a subreddit. https://fetchlayer.dev/documentation/reddit/endpoints/search
+- `fl.reddit.searchComments()` (paginated): Comments matching a keyword — globally or within a subreddit. https://fetchlayer.dev/documentation/reddit/endpoints/search-comments
+- `fl.reddit.post()`: Full post body + depth-limited comment tree. https://fetchlayer.dev/documentation/reddit/endpoints/post
+- `fl.reddit.moreComments()`: Load the replies a post response left out. https://fetchlayer.dev/documentation/reddit/endpoints/more-comments
+- `fl.reddit.communityPosts()` (paginated): Posts from any subreddit — hot, new, top, rising. https://fetchlayer.dev/documentation/reddit/endpoints/community-posts
+- `fl.reddit.domainPosts()` (paginated): Posts that link to a site — hot, new, top, rising. https://fetchlayer.dev/documentation/reddit/endpoints/domain-posts
+- `fl.reddit.communityDetails()`: Subreddit metadata and rules — activity, description, rules, and branding. https://fetchlayer.dev/documentation/reddit/endpoints/community-details
+- `fl.reddit.userProfile()`: Karma, bio, account age, and public profile info. https://fetchlayer.dev/documentation/reddit/endpoints/user-profile
+- `fl.reddit.userPosts()` (paginated): All public posts submitted by a user. https://fetchlayer.dev/documentation/reddit/endpoints/user-posts
+- `fl.reddit.userComments()` (paginated): Comment history for any public user. https://fetchlayer.dev/documentation/reddit/endpoints/user-comments
+- `fl.reddit.communityComments()` (paginated): The latest comments in a subreddit. https://fetchlayer.dev/documentation/reddit/endpoints/community-comments
+- `fl.reddit.searchCommunities()` (paginated): Find subreddits by keyword. https://fetchlayer.dev/documentation/reddit/endpoints/search-communities
+- `fl.reddit.searchUsers()` (paginated): Find Reddit users by name. https://fetchlayer.dev/documentation/reddit/endpoints/search-users
+- `fl.reddit.commentPermalink()`: Single comment with parent context and replies. https://fetchlayer.dev/documentation/reddit/endpoints/comment-permalink
+- `fl.reddit.popular()` (paginated): r/popular — trending posts across Reddit right now. https://fetchlayer.dev/documentation/reddit/endpoints/popular
+- `fl.reddit.leaderboard()` (paginated): Popular communities leaderboard. https://fetchlayer.dev/documentation/reddit/endpoints/leaderboard
+- `fl.reddit.resolveUrlType()`: Identify what a Reddit URL points to. https://fetchlayer.dev/documentation/reddit/endpoints/resolve-url-type
+- `fl.reddit.explore()`: Browse communities grouped by topic. https://fetchlayer.dev/documentation/reddit/endpoints/explore
+
+### Shopify stores: `fl.shopifyStores`
+
+Docs: https://fetchlayer.dev/documentation/shopify-stores
+
+- `fl.shopifyStores.detectStore()`: Check whether a domain is Shopify. https://fetchlayer.dev/documentation/shopify-stores/endpoints/detect-store
+- `fl.shopifyStores.storeProfile()`: Get a store's profile. https://fetchlayer.dev/documentation/shopify-stores/endpoints/store-profile
+- `fl.shopifyStores.products()` (paginated): List a store's products. https://fetchlayer.dev/documentation/shopify-stores/endpoints/products
+- `fl.shopifyStores.productDetail()`: Get one product in full. https://fetchlayer.dev/documentation/shopify-stores/endpoints/product-detail
+- `fl.shopifyStores.collections()` (paginated): List collections, or one collection's products. https://fetchlayer.dev/documentation/shopify-stores/endpoints/collections
+- `fl.shopifyStores.reviewProviders()`: Find the review service a store uses. https://fetchlayer.dev/documentation/shopify-stores/endpoints/review-providers
+- `fl.shopifyStores.productReviews()` (paginated): Get a product's reviews. https://fetchlayer.dev/documentation/shopify-stores/endpoints/product-reviews
+- `fl.shopifyStores.storeReviews()` (paginated): Get a store's reviews. https://fetchlayer.dev/documentation/shopify-stores/endpoints/store-reviews
+- `fl.shopifyStores.media()` (GET, returns a Response): Download a product image. https://fetchlayer.dev/documentation/shopify-stores/endpoints/media
+- `fl.shopifyStores.resolveUrl()`: Parse a store URL. https://fetchlayer.dev/documentation/shopify-stores/endpoints/resolve-url
+
+### Temu: `fl.temu`
+
+Docs: https://fetchlayer.dev/documentation/temu
+
+- `fl.temu.product()`: Get one product in full. https://fetchlayer.dev/documentation/temu/endpoints/product
+- `fl.temu.priceCheck()`: Check current prices. https://fetchlayer.dev/documentation/temu/endpoints/price-check
+- `fl.temu.resolveUrl()`: Parse a Temu URL. https://fetchlayer.dev/documentation/temu/endpoints/resolve-url
+
+### Threads: `fl.threads`
+
+Docs: https://fetchlayer.dev/documentation/threads
+
+- `fl.threads.postDetail()`: Get one post in full. https://fetchlayer.dev/documentation/threads/endpoints/post-detail
+- `fl.threads.postReplies()` (paginated): Read the replies to a post. https://fetchlayer.dev/documentation/threads/endpoints/post-replies
+- `fl.threads.userProfile()`: Get an account’s profile. https://fetchlayer.dev/documentation/threads/endpoints/user-profile
+- `fl.threads.userThreads()` (paginated): List an account’s posts. https://fetchlayer.dev/documentation/threads/endpoints/user-threads
+- `fl.threads.searchPosts()`: Search posts. https://fetchlayer.dev/documentation/threads/endpoints/search-posts
+- `fl.threads.searchUsers()`: Search accounts. https://fetchlayer.dev/documentation/threads/endpoints/search-users
+- `fl.threads.topicPosts()`: Read the posts under a topic. https://fetchlayer.dev/documentation/threads/endpoints/topic-posts
+- `fl.threads.trendingTopics()`: See what is trending. https://fetchlayer.dev/documentation/threads/endpoints/trending-topics
+- `fl.threads.resolveUrl()`: Parse a Threads link. https://fetchlayer.dev/documentation/threads/endpoints/resolve-url
+- `fl.threads.media()` (GET, returns a Response): Download an image or video. https://fetchlayer.dev/documentation/threads/endpoints/media
+
+### TikTok: `fl.tiktok`
+
+Docs: https://fetchlayer.dev/documentation/tiktok
+
+- `fl.tiktok.userProfile()`: Get a TikTok account profile. https://fetchlayer.dev/documentation/tiktok/endpoints/user-profile
+- `fl.tiktok.userVideos()` (paginated): List an account’s videos. https://fetchlayer.dev/documentation/tiktok/endpoints/user-videos
+- `fl.tiktok.videoDetail()`: Get one video in full. https://fetchlayer.dev/documentation/tiktok/endpoints/video-detail
+- `fl.tiktok.comments()` (paginated): Read a video’s comments. https://fetchlayer.dev/documentation/tiktok/endpoints/comments
+- `fl.tiktok.videoTranscript()`: Get a video’s transcript. https://fetchlayer.dev/documentation/tiktok/endpoints/video-transcript
+- `fl.tiktok.searchVideos()` (paginated): Search TikTok videos. https://fetchlayer.dev/documentation/tiktok/endpoints/search-videos
+- `fl.tiktok.hashtagVideos()` (paginated): List videos under a hashtag. https://fetchlayer.dev/documentation/tiktok/endpoints/hashtag-videos
+- `fl.tiktok.resolveUrl()`: Parse a TikTok URL (free). https://fetchlayer.dev/documentation/tiktok/endpoints/resolve-url
+- `fl.tiktok.media()` (GET, returns a Response): Download a video, image or cover. https://fetchlayer.dev/documentation/tiktok/endpoints/media
+
+### TikTok Ad Library: `fl.tiktokAdLibrary`
+
+Docs: https://fetchlayer.dev/documentation/tiktok-ad-library
+
+- `fl.tiktokAdLibrary.searchAds()` (paginated): Search ads by keyword. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/search-ads
+- `fl.tiktokAdLibrary.advertiserAds()` (paginated): Get every ad one advertiser has run. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/advertiser-ads
+- `fl.tiktokAdLibrary.searchAdvertisers()`: Find advertisers by name. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/search-advertisers
+- `fl.tiktokAdLibrary.advertiserProfile()`: Get an advertiser's profile. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/advertiser-profile
+- `fl.tiktokAdLibrary.adDetail()`: Get one ad in full. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/ad-detail
+- `fl.tiktokAdLibrary.adMedia()`: Get an ad's videos and images. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/ad-media
+- `fl.tiktokAdLibrary.media()` (GET, returns a Response): Download an ad media file. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/media
+- `fl.tiktokAdLibrary.resolveUrl()`: Parse a TikTok Ad Library URL. https://fetchlayer.dev/documentation/tiktok-ad-library/endpoints/resolve-url
+
+### Tripadvisor: `fl.tripadvisor`
+
+Docs: https://fetchlayer.dev/documentation/tripadvisor
+
+- `fl.tripadvisor.searchLocations()`: Find places by name. https://fetchlayer.dev/documentation/tripadvisor/endpoints/search-locations
+- `fl.tripadvisor.locationProfile()`: Get a place's profile. https://fetchlayer.dev/documentation/tripadvisor/endpoints/location-profile
+- `fl.tripadvisor.locationReviews()` (paginated): Get a place's reviews. https://fetchlayer.dev/documentation/tripadvisor/endpoints/location-reviews
+- `fl.tripadvisor.locationPhotos()` (paginated): Get a place's photos. https://fetchlayer.dev/documentation/tripadvisor/endpoints/location-photos
+- `fl.tripadvisor.media()` (GET, returns a Response): Download a place photo. https://fetchlayer.dev/documentation/tripadvisor/endpoints/media
+- `fl.tripadvisor.resolveUrl()`: Parse a Tripadvisor URL. https://fetchlayer.dev/documentation/tripadvisor/endpoints/resolve-url
+
+### Trustpilot: `fl.trustpilot`
+
+Docs: https://fetchlayer.dev/documentation/trustpilot
+
+- `fl.trustpilot.searchCompanies()` (paginated): Find companies by name. https://fetchlayer.dev/documentation/trustpilot/endpoints/search-companies
+- `fl.trustpilot.companyProfile()`: Get a company’s rating summary. https://fetchlayer.dev/documentation/trustpilot/endpoints/company-profile
+- `fl.trustpilot.companyReviews()` (paginated): Get a company’s reviews. https://fetchlayer.dev/documentation/trustpilot/endpoints/company-reviews
+- `fl.trustpilot.review()`: Get one review by id. https://fetchlayer.dev/documentation/trustpilot/endpoints/review
+- `fl.trustpilot.resolveUrl()`: Parse a Trustpilot URL. https://fetchlayer.dev/documentation/trustpilot/endpoints/resolve-url
+
+### Upwork: `fl.upwork`
+
+Docs: https://fetchlayer.dev/documentation/upwork
+
+- `fl.upwork.searchJobs()`: Search job postings. https://fetchlayer.dev/documentation/upwork/endpoints/search-jobs
+- `fl.upwork.jobDetail()`: Read one posting in full. https://fetchlayer.dev/documentation/upwork/endpoints/job-detail
+- `fl.upwork.resolveUrl()`: Parse an Upwork address. https://fetchlayer.dev/documentation/upwork/endpoints/resolve-url
+
+### Web Unblocker: `fl.webUnblocker`
+
+Docs: https://fetchlayer.dev/documentation/web-unblocker
+
+- `fl.webUnblocker.fetch()` (paginated): Fetch a web page. https://fetchlayer.dev/documentation/web-unblocker/endpoints/fetch
+- `fl.webUnblocker.screenshot()`: Screenshot a web page. https://fetchlayer.dev/documentation/web-unblocker/endpoints/screenshot
+
+### Weibo: `fl.weibo`
+
+Docs: https://fetchlayer.dev/documentation/weibo
+
+- `fl.weibo.postDetail()`: Get one post in full. https://fetchlayer.dev/documentation/weibo/endpoints/post-detail
+- `fl.weibo.postComments()` (paginated): Read the comments on a post. https://fetchlayer.dev/documentation/weibo/endpoints/post-comments
+- `fl.weibo.commentReplies()` (paginated): Read the replies to a comment. https://fetchlayer.dev/documentation/weibo/endpoints/comment-replies
+- `fl.weibo.userProfile()`: Get an account’s profile. https://fetchlayer.dev/documentation/weibo/endpoints/user-profile
+- `fl.weibo.userPosts()` (paginated): List an account’s posts. https://fetchlayer.dev/documentation/weibo/endpoints/user-posts
+- `fl.weibo.searchPosts()` (paginated): Search posts. https://fetchlayer.dev/documentation/weibo/endpoints/search-posts
+- `fl.weibo.searchUsers()`: Search accounts. https://fetchlayer.dev/documentation/weibo/endpoints/search-users
+- `fl.weibo.trending()`: Get the hot-search list. https://fetchlayer.dev/documentation/weibo/endpoints/trending
+- `fl.weibo.resolveUrl()`: Parse a Weibo link. https://fetchlayer.dev/documentation/weibo/endpoints/resolve-url
+- `fl.weibo.media()` (GET, returns a Response): Download a photo or video. https://fetchlayer.dev/documentation/weibo/endpoints/media
+
+### WooCommerce stores: `fl.woocommerceStores`
+
+Docs: https://fetchlayer.dev/documentation/woocommerce-stores
+
+- `fl.woocommerceStores.detectStore()`: Check a domain runs WooCommerce. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/detect-store
+- `fl.woocommerceStores.storeProfile()`: Get a store's details. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/store-profile
+- `fl.woocommerceStores.products()` (paginated): List a store's products. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/products
+- `fl.woocommerceStores.productDetail()`: Get one product in full. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/product-detail
+- `fl.woocommerceStores.categories()` (paginated): List a store's categories. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/categories
+- `fl.woocommerceStores.reviewProviders()`: Find where a store's reviews come from. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/review-providers
+- `fl.woocommerceStores.productReviews()` (paginated): Get a product's reviews. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/product-reviews
+- `fl.woocommerceStores.storeReviews()` (paginated): Get a store's reviews. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/store-reviews
+- `fl.woocommerceStores.media()` (GET, returns a Response): Download a product image. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/media
+- `fl.woocommerceStores.resolveUrl()`: Parse a store URL. https://fetchlayer.dev/documentation/woocommerce-stores/endpoints/resolve-url
+
+### X (Twitter): `fl.twitter`
+
+Docs: https://fetchlayer.dev/documentation/twitter
+
+- `fl.twitter.search()` (paginated): Search X/Twitter by keyword. https://fetchlayer.dev/documentation/twitter/endpoints/search
+- `fl.twitter.tweetDetail()`: Fetch a tweet by ID. https://fetchlayer.dev/documentation/twitter/endpoints/tweet-detail
+- `fl.twitter.tweetReplies()` (paginated): Fetch replies for a tweet. https://fetchlayer.dev/documentation/twitter/endpoints/tweet-replies
+- `fl.twitter.tweetQuotes()` (paginated): Get the posts that quote a post. https://fetchlayer.dev/documentation/twitter/endpoints/tweet-quotes
+- `fl.twitter.tweetThread()` (paginated): Get a whole thread from any post in it. https://fetchlayer.dev/documentation/twitter/endpoints/tweet-thread
+- `fl.twitter.videoTranscript()`: Get a post’s video transcript. https://fetchlayer.dev/documentation/twitter/endpoints/video-transcript
+- `fl.twitter.userProfileDetails()`: Fetch a user profile by handle. https://fetchlayer.dev/documentation/twitter/endpoints/user-profile-details
+- `fl.twitter.aboutProfile()`: Fetch “about this profile” metadata. https://fetchlayer.dev/documentation/twitter/endpoints/about-profile
+- `fl.twitter.userTweets()` (paginated): Fetch tweets for a user. https://fetchlayer.dev/documentation/twitter/endpoints/user-tweets
+- `fl.twitter.userReplies()` (paginated): Fetch replies by a user. https://fetchlayer.dev/documentation/twitter/endpoints/user-replies
+- `fl.twitter.following()` (paginated): Fetch following list. https://fetchlayer.dev/documentation/twitter/endpoints/following
+- `fl.twitter.followers()` (paginated): Fetch followers list. https://fetchlayer.dev/documentation/twitter/endpoints/followers
+- `fl.twitter.verifiedFollowers()` (paginated): Fetch blue-verified followers. https://fetchlayer.dev/documentation/twitter/endpoints/verified-followers
+
+### YouTube: `fl.youtube`
+
+Docs: https://fetchlayer.dev/documentation/youtube
+
+- `fl.youtube.comments()` (paginated): Extract YouTube comments. https://fetchlayer.dev/documentation/youtube/endpoints/comments
+- `fl.youtube.transcript()`: Extract YouTube transcript. https://fetchlayer.dev/documentation/youtube/endpoints/transcript
+- `fl.youtube.replies()`: Extract comment replies. https://fetchlayer.dev/documentation/youtube/endpoints/replies
+- `fl.youtube.search()` (paginated): Search YouTube. https://fetchlayer.dev/documentation/youtube/endpoints/search
+- `fl.youtube.video()`: Get YouTube video details. https://fetchlayer.dev/documentation/youtube/endpoints/video
+- `fl.youtube.channel()`: Get YouTube channel details. https://fetchlayer.dev/documentation/youtube/endpoints/channel

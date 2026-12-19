@@ -1,0 +1,30 @@
+name: Spec drift
+
+# Weekly: fetch the live OpenAPI specs and report if the generated SDK is behind.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run specs && npm run generate
+      - name: Report changes
+        run: |
+          if git diff --quiet; then
+            echo "Specs unchanged." >> "$GITHUB_STEP_SUMMARY"
+          else
+            { echo '## The API specs changed'; echo; echo 'Run `npm run specs && npm run generate` and release.'; echo; echo '```'; git diff --stat; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

@@ -1,0 +1,97 @@
+{
+  "name": "@fetchlayer/sdk",
+  "version": "0.1.0",
+  "description": "Official FetchLayer JavaScript & TypeScript SDK: one typed, zero-dependency client for 41 platforms (Reddit, X/Twitter, TikTok, Instagram, YouTube, Google Maps, Amazon, reviews, ad libraries and more) as JSON.",
+  "license": "MIT",
+  "author": "FetchLayer (https://fetchlayer.dev/)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./tools": {
+      "import": {
+        "types": "./dist/esm/tools.d.ts",
+        "default": "./dist/esm/tools.js"
+      },
+      "require": {
+        "types": "./dist/cjs/tools.d.ts",
+        "default": "./dist/cjs/tools.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "tools": ["./dist/esm/tools.d.ts"]
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "llms.txt"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://fetchlayer.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fetchlayer-dev/fetchlayer-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fetchlayer-dev/fetchlayer-js/issues"
+  },
+  "keywords": [
+    "fetchlayer",
+    "fetchlayer-api",
+    "sdk",
+    "api-client",
+    "typescript",
+    "javascript",
+    "web-scraping",
+    "scraper",
+    "social-media-api",
+    "reddit-api",
+    "twitter-api",
+    "x-api",
+    "tiktok-api",
+    "instagram-api",
+    "youtube-api",
+    "google-maps-api",
+    "amazon-api",
+    "serp-api",
+    "ad-library",
+    "reviews-api",
+    "mcp",
+    "ai-agents",
+    "llm-tools",
+    "data-extraction",
+    "json"
+  ],
+  "scripts": {
+    "specs": "node scripts/fetch-specs.mjs",
+    "generate": "node scripts/generate.mjs && node scripts/docs.mjs",
+    "build": "node scripts/sync-version.mjs && node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "node --test test/*.test.mjs",
+    "test:live": "node test/live.mjs",
+    "check": "npm run generate && npm run typecheck && npm run build && npm test",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

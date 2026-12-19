@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "paths": {
+      "@fetchlayer/sdk": ["./src/index.ts"],
+      "@fetchlayer/sdk/tools": ["./src/tools.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "examples/pagination.ts", "examples/errors-and-timeouts.ts"]
+}

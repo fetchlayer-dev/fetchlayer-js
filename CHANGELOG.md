@@ -3,7 +3,7 @@
 ## 0.1.2 (2026-12-19)
 
 - **Fix:** retries now follow the API's `retryable` flag only. A 429 without the flag is no longer retried, and `quota_exceeded` (429, `retryable: false`) is never retried.
-- README: live badges (platforms, requests today, MCP tools), and `@fetchlayer/tiktok` in Related SDKs.
+- README: live badges (platforms, requests today, MCP tools), and Python (`fetchlayer-python`) and `@fetchlayer/tiktok` in Related SDKs.
 
 ## 0.1.1 (2026-12-19)
 
